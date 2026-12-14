@@ -1,0 +1,26 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { YEAR, LAST_UPDATED, AUTHOR_NAME, CONTACT_EMAIL, AUTHOR_ROLE, SITE_NAMES , AUTHOR_INTRO } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+import { personSchema, organizationSchema, breadcrumbSchema, profilePageSchema } from '../../lib/seo';
+import { displayDate } from '../../lib/format';
+const lang = 'ar';
+---
+<PageLayout title="من نحن: ناشر حاسبة سعر السطحة في السعودية ومصادرها" description="من يقف وراء موقع سعر السطحة، وكيف نجمع الأسعار ونؤرخها، ولماذا لا نطلب رقم جوال، وما الذي لا يفعله الموقع: لسنا شركة سطحات ولا تطبيق طلب ولا جهة حكومية." lang={lang} jsonLd={[personSchema(lang), organizationSchema(lang), profilePageSchema({ path: route('about', lang), lang }), breadcrumbSchema([{ name: 'الرئيسية', path: route('home', lang) }, { name: 'من نحن', path: route('about', lang) }])]} breadcrumbs={[{ label: 'من نحن' }]}>
+  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">من نحن</h1></header>
+  <div class="prose prose-slate max-w-none">
+    <div class="not-prose mb-6"><p class="text-lg font-semibold text-navy-900">{AUTHOR_INTRO[lang]}</p><p class="text-navy-700">{AUTHOR_ROLE[lang]}</p></div>
+    <p>{SITE_NAMES[lang]} موقع تنشره رديف بارتنرز، وهي ناشر مستقل للحاسبات والأدلة العملية. بدأ المشروع في نوفمبر 2026 من قراءة نتائج البحث عن «سطحة» و«سطحة الرياض» و«سعر السطحة»: إعلانات بأسعار رمزية لا معنى لها، وأدلة شركات تكتب «السعر عند الطلب»، وتطبيقات لا تعرض السعر إلا بعد الطلب، ولا صفحة واحدة تقول لمن تعطلت سيارته كم يدفع عادة.</p>
+    <h2>ما الذي نفعله</h2>
+    <p>نجمع الأسعار المعلنة والمنشورة لمشاوير معروفة، ونحفظ لكل سعر تاريخه ورابطه، ونستخرج منها نطاقاً يقدّر السعر لأي مسافة ونوع سطحة وسيارة ووقت. كل ذلك يعمل في متصفحك، دون حساب ولا رقم جوال.</p>
+    <h2>ما لسنا عليه</h2>
+    <p>لسنا شركة سطحات، ولا تطبيق طلب، ولا وسيطاً يأخذ عمولة من السائقين، ولا جهة حكومية، ولا نتحدث باسم الهيئة العامة للنقل. لا نرسل سطحة ولا نضمن سعراً. السعر الملزم هو ما تتفق عليه مع السائق.</p>
+    <h2>التمويل وبياناتك</h2>
+    <p>الموقع مجاني. ما تدخله في الحاسبة يبقى في جهازك. لا يدفع لنا أي سائق أو شركة ليظهر سعره، وإن ظهرت إعلانات فلن تكون فوق الحاسبة ولا داخل النتيجة.</p>
+    <h2>ما ليس في الموقع بعد</h2>
+    <p>طلب سطحة مباشرة من الموقع، وأسعار نقل السيارات بالشاحنات الكبيرة بين المدن، وأسعار السحب للشاحنات الثقيلة والحافلات. سنضيف ما نستطيع التحقق منه بأسعار مؤرخة.</p>
+    <h2>التواصل</h2>
+    <p>سعر حديث يخالف الحاسبة؟ راسلنا على <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. انظر أيضاً <a href={route('method', lang)}>من أين جاءت هذه الأرقام؟</a> و<a href={route('editorial', lang)}>سياسة التحرير</a> و<a href={route('terms', lang)}>الإشعار القانوني</a>.</p>
+    <p class="text-sm text-navy-600">الأسعار كما رصدت في {YEAR}، آخر مراجعة <time datetime={LAST_UPDATED}>{displayDate(LAST_UPDATED, 'ar-SA')}</time>.</p>
+  </div>
+</PageLayout>

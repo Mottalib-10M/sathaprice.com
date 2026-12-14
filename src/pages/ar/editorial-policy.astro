@@ -1,0 +1,21 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { AUTHOR_NAME, CONTACT_EMAIL, LAST_UPDATED, SITE_NAMES , AUTHOR_NAME_L } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+import { displayDate } from '../../lib/format';
+const lang = 'ar';
+---
+<PageLayout title={`سياسة التحرير في ${SITE_NAMES[lang]}: من أين يأتي كل سعر`} description="كيف نجمع أسعار السطحة المعلنة والمنشورة ونؤرخها، ولماذا نسمي كل رقم تقديراً، ومتى نعيد الرصد، وكيف نصحح الأخطاء ونفصل بين المعلومة والإعلان التجاري." lang={lang} noindex={true} breadcrumbs={[{ label: 'سياسة التحرير' }]} showAuthor={false}>
+  <div class="prose prose-slate max-w-none">
+    <h1>سياسة التحرير</h1>
+    <h2>سعر بلا مصدر لا يدخل الحساب</h2>
+    <p>كل سعر يدخل في التقدير له مصدر منشور: إعلان على منصة إعلانات مبوبة أو تقرير صحفي، ونحفظ رابطه وتاريخ رصده. نستبعد الأسعار الرمزية والإعلانات المنتهية وما لا يذكر مشواراً واضحاً.</p>
+    <h2>التقدير يسمى تقديراً</h2>
+    <p>لا توجد تسعيرة رسمية للسطحة في السعودية، ولذلك نكتب على كل نتيجة أنها تقدير، ونعرض نطاقاً لا رقماً واحداً، ونشرح معاملاتنا في صفحة <a href={route('method', lang)}>من أين جاءت هذه الأرقام؟</a>.</p>
+    <h2>التحديث والتصحيح</h2>
+    <p>نعيد رصد الأسعار كل ثلاثة أشهر. كل صفحة تحمل تاريخ آخر مراجعة. إذا وجدنا خطأ صححناه وأضفنا الحالة إلى الاختبارات الآلية التي تسبق كل نشر.</p>
+    <h2>الاستقلال</h2>
+    <p>لا يدفع لنا سائق ولا شركة سحب ولا تطبيق مقابل ذكره أو رفع ترتيبه. إن ظهرت إعلانات يوماً فلن تكون فوق الحاسبة ولا داخل نتيجتها.</p>
+    <p>المحرر: {AUTHOR_NAME_L.ar}. ملاحظاتك على <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. انظر <a href={route('about', lang)}>من نحن</a>. آخر تحديث: {displayDate(LAST_UPDATED, 'ar-SA')}.</p>
+  </div>
+</PageLayout>

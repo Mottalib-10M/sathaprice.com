@@ -1,0 +1,47 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { LAST_UPDATED, AUTHOR_NAME , AUTHOR_NAME_L } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+import { breadcrumbSchema, webPageSchema } from '../../lib/seo';
+import { helpers } from '../../lib/helpers';
+const lang = 'ar';
+const h = helpers(true);
+const { P, m, km, date, src, range } = h;
+const checks = P.observations.filter((o) => o.kind !== 'press-asked').map((o) => { const k = o.km ?? h.roadKm(o.city, o.to!); const e = h.est(k); return [o.note.ar, km(k), m(o.price), h.rangeCell(e.low, e.high)]; });
+---
+<PageLayout title="كيف نقدّر سعر السطحة: الأسعار المرصودة وطريقة الحساب والحدود" description="من أين تأتي أسعار السطحة في هذا الموقع: إعلانات وتقارير مؤرخة، وطريقة الحساب المستخرجة منها، والمسافات التقريبية، وزيادات الليل والنوع، وما لا تعرفه الحاسبة." lang={lang} jsonLd={[webPageSchema({ name: 'كيف نقدّر السعر', description: 'الأسعار المرصودة وطريقة الحساب وحدود التقدير.', path: route('method', lang), lang }), breadcrumbSchema([{ name: 'الرئيسية', path: route('home', lang) }, { name: 'كيف نقدّر السعر', path: route('method', lang) }])]} breadcrumbs={[{ label: 'كيف نقدّر السعر' }]}>
+  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">كيف نقدّر سعر السطحة</h1>
+  <p class="mt-3 text-base font-medium text-navy-900">موقع مستقل يعدّه فريق تحرير صغير، لا يبيع خدمة ولا يأخذ عمولة. تنشره رديف بارتنرز. <a href={route('contact', 'ar')} class="underline">راسلنا</a></p>
+  <p class="mt-3 text-lg font-semibold text-navy-900">جمعنا أسعاراً حقيقية من إعلانات ومن صحيفة الوطن. كلها داخل نطاقنا ما عدا طلب 800 ريال، وتركناه مثالاً على المبالغة.</p>
+  <p class="mt-2 text-lg text-navy-900">أجرة المجيء والتحميل نحو 100 إلى 150 ريال، ثم نزيد من {h.lo100} إلى {h.hi100} ريال تقريباً لكل 100 كم إضافية.</p>
+  <p class="mt-2 text-lg text-navy-800">الأسعار التي رصدناها بتاريخها، وطريقة الحساب التي نطبقها، والحدود التي نعرفها. آخر مراجعة {date(LAST_UPDATED)}، {AUTHOR_NAME_L.ar}.</p></header>
+  <div>
+  <div class="prose prose-slate max-w-none">
+    <h2>الأسعار التي بنينا عليها التقدير</h2>
+    <p>جمعنا أسعاراً لمشاوير معروفة: إعلانات في <Fragment set:html={src('opensooqRiyadhCat', 'السوق المفتوح')} /> و<Fragment set:html={src('mstamlDammam', 'مستعمل')} />، وأسعاراً ذكرها تقرير <Fragment set:html={src('alwatanTow', 'صحيفة الوطن')} /> في مايو 2024. استبعدنا الإعلانات التي تضع سعراً رمزياً مثل ريال واحد أو عشرة ريالات، والإعلانات المنتهية، والإعلانات التي لا تذكر وجهة. واحتفظنا بالسعر الذي طلبه سائق على طريق جدة مكة (800 ريال) مثالاً على المبالغة، دون أن ندخله في الحساب.</p>
+    <h2>السطحة التي تنزل للأرض (هيدروليك): كم أغلى؟</h2>
+    <p><strong>{h.hydLine()}</strong> الإعلانات تبدأ من نحو 100 ريال لمشاوير قصيرة جداً، لكن أغلب السائقين يزيدون نحو {h.num(h.est(15, 'hydraulic').mid - h.est(15).mid)} ريالاً عند طلبها تحديداً.</p>
+  </div>
+  <Fragment set:html={h.tab(['المشوار', 'المسافة', 'السعر في الإعلان أو الصحيفة', 'السعر عندنا'], checks, 'مقارنة أسعار الإعلانات والصحيفة بالسعر عندنا')} />
+  <p class="mt-2 text-base text-navy-900"><strong>{lang === 'en' ? 'Our advice:' : 'نصيحتنا:'}</strong> {h.jmLine()}</p>
+  <div class="prose prose-slate max-w-none">
+    <h2>ما لا تعرفه الحاسبة</h2>
+    <p>لا تعرف الحاسبة عدد السائقين المتاحين قربك في تلك اللحظة، ولا الزحام، ولا مواسم الذروة مثل رمضان والحج في مكة، ولا رسوم العبور إلى خارج المملكة. ولا تعرف إن كانت سيارتك تحتاج معدات خاصة. هذه كلها قد ترفع السعر الفعلي فوق النطاق. لذلك نعرض نطاقاً لا رقماً واحداً، ونكرر أن السعر الملزم هو ما تتفق عليه قبل التحرك.</p>
+    <h2>التحديث</h2>
+    <p>نعيد رصد الأسعار كل ثلاثة أشهر، وتاريخ آخر رصد {date(P.retrieved_at)}. إذا رأيت سعراً حديثاً مع مصدره يخالف الحاسبة فأرسله عبر <a href={route('contact', lang)}>صفحة التواصل</a>، وسندرسه في الرصد التالي.</p>
+  </div>
+  <details class="mt-6 rounded-lg border border-navy-200 p-3"><summary class="cursor-pointer list-none font-semibold text-navy-900 [&::-webkit-details-marker]:hidden">طريقة الحساب بالتفصيل ▾</summary>
+  <div class="prose prose-slate mt-3 max-w-none">
+  <p class="text-base text-navy-900">مبني على {P.observations.filter((o) => o.kind !== 'press-asked').length} أسعار معلنة ومنشورة رصدناها.</p>
+    <h2>لا توجد تسعيرة رسمية</h2>
+    <p>بحثنا في ما تنشره الهيئة العامة للنقل وجريدة أم القرى عن تسعيرة لنشاط نقل السيارات وسحب المركبات فلم نجد. اللائحة التنفيذية للنشاط تنظم الترخيص والمركبات والمخالفات، ومن ذلك تعديل المادة 39 المنشور في <Fragment set:html={src('uqnArt39', 'أم القرى')} />، لكنها لا تحدد سعراً. لذلك كل سعر في هذا الموقع تقدير، ونقول ذلك على كل صفحة وتحت كل نتيجة.</p>
+    <h2>طريقة الحساب</h2>
+    <p>السعر الأدنى = {m(P.price.low.base)} + {m(h.lo100)} لكل 100 كم. السعر الأعلى = {m(P.price.high.base)} + {m(h.hi100)} لكل 100 كم. ثم نزيد الاثنين حسب نوع السطحة (هيدروليك +{Math.round((P.truck.hydraulic - 1) * 100)}٪، مغطاة +{Math.round((P.truck.covered - 1) * 100)}٪) والسيارة (جيب أو ونيت +{Math.round((P.vehicle.suv - 1) * 100)}٪، كبيرة +{Math.round((P.vehicle.large - 1) * 100)}٪) والليل (+{Math.round((P.night - 1) * 100)}٪)، ونضيف للسيارة العالقة بين {range(P.recovery.low, P.recovery.high)}، ونقرب إلى أقرب عشرة ريالات. السعر المعقول منتصف النطاق.</p>
+    <h2>الاختبار: كل سعر مرصود داخل نطاق السطحة العادية</h2>
+    <p>قبل كل نشر يتحقق اختبار آلي من أن كل سعر في الجدول التالي يقع داخل نطاق السطحة العادية الذي تعطيه طريقة الحساب للمسافة نفسها، ومن أن سعر 800 ريال المذكور يقع خارجه. نقارن كل سعر بالسطحة العادية لأن أغلب الإعلانات لا تذكر نوع السطحة.</p>
+    <h2>المسافات</h2>
+    <p>المسافة بين مدينتين نحسبها من إحداثيات مركز كل مدينة بخط مستقيم على سطح الأرض، ثم نزيدها {h.roadPct}٪ لأن الطريق لا يسير مستقيماً، ونقربها إلى أقرب خمسة كيلومترات. هذا يعطي نحو {km(h.roadKm('riyadh', 'jeddah'))} بين الرياض وجدة ونحو {km(h.roadKm('riyadh', 'dammam'))} بين الرياض والدمام. في الطرق الجبلية، مثل النزول من الطائف أو أبها، الطريق أطول من ذلك، ويمكنك تعديل المسافة في الحاسبة.</p>
+  </div>
+  </details>
+  </div>
+</PageLayout>

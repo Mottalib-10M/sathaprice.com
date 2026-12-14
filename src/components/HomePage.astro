@@ -1,0 +1,144 @@
+---
+/**
+ * Accueil arabe (page pilier) : l'estimateur au premier écran, le bloc citable, puis la méthode, les relevés
+ * datés (l'actif), les prix par ville et par trajet, les types de سطحة, le cadre réglementaire et la FAQ.
+ * Tout prix vient du moteur ; tout relevé vient de params-2026.json.
+ */
+import PageLayout from '../layouts/PageLayout.astro';
+import Clamp from './Clamp.astro';
+import SathaCalc from './calc/SathaCalc';
+import CityChips from './CityChips.astro';
+import { route } from '../i18n/routes';
+import { PAGES } from '../lib/guides';
+import { groupLabel, GROUPS_ORDER } from '../i18n/nav';
+import { helpers } from '../lib/helpers';
+import { LAST_UPDATED, AUTHOR_NAME } from '../data/site-config';
+import { faqSchema, webApplicationSchema, websiteSchema, organizationSchema } from '../lib/seo';
+import type { CityId } from '../lib/engine/params';
+const lang = 'ar';
+const h = helpers(true);
+const { P, m, km, range, est, rt, src, a, date } = h;
+const s15 = est(15), s15n = est(15, 'flatbed', 'sedan', true), rj = rt('riyadh', 'jeddah'), jm = rt('jeddah', 'makkah');
+const CITY_PAGES: CityId[] = ['riyadh', 'jeddah', 'makkah', 'madinah', 'dammam', 'khobar', 'taif', 'tabuk', 'abha', 'buraidah', 'khamis', 'hail'];
+const ROUTES_TOP: Array<[CityId, CityId]> = [['jeddah', 'makkah'], ['riyadh', 'kharj'], ['dammam', 'hofuf'], ['abha', 'jazan'], ['riyadh', 'buraidah'], ['makkah', 'taif'], ['dammam', 'jubail'], ['jeddah', 'madinah'], ['jeddah', 'najran'], ['riyadh', 'dammam'], ['riyadh', 'hail'], ['madinah', 'tabuk'], ['riyadh', 'abha'], ['riyadh', 'jeddah'], ['dammam', 'jeddah'], ['tabuk', 'riyadh']];
+const faqs = [
+  { q: 'كم سعر السطحة داخل المدينة في السعودية؟', a: `المشوار القصير داخل المدينة يعلن عنه غالباً بين ${m(100)} و${m(150)}. تقديرنا لمشوار ${km(15)} بسطحة عادية لسيارة صغيرة نهاراً هو ${range(s15.low, s15.high)}، ويرتفع في الليل إلى نحو ${m(s15n.mid)}. لا توجد تسعيرة رسمية، فاتفق على السعر كاملاً قبل أن تتحرك السطحة.` },
+  { q: 'كيف أحسب سعر السطحة بين مدينتين؟', a: `اختر في الحاسبة مدينة الانطلاق ومدينة الوصول، فتظهر مسافة الطريق التقريبية ونطاق السعر. القاعدة التي استنتجناها من الأسعار المنشورة: أجرة مجيء وتحميل قرابة ${m(P.price.low.base)} إلى ${m(P.price.high.base)}، ثم ${h.per100}. وتذكر أن المسافة تقريبية، فعدّلها إن عرفت الطريق.` },
+  { q: 'هل يوجد سعر رسمي للسطحة تحدده الهيئة العامة للنقل؟', a: 'لم نجد تسعيرة رسمية منشورة. الهيئة العامة للنقل ترخص نشاط نقل السيارات وسحب المركبات وتضع اشتراطاته، مثل هوية المركبات وعدد السيارات المسموح بنقلها، لكن السعر يتفق عليه بين العميل والسائق. لذلك يفيد أن تعرف السعر المعقول قبل الاتصال حتى تميز السعر المبالغ فيه.' },
+  { q: 'ما الفرق بين السطحة العادية والهيدروليك والمغطاة في السعر؟', a: `السطحة الهيدروليك تميل أرضيتها حتى تلامس الأرض، فتناسب السيارات المنخفضة، و${h.hydLine()} السطحة المغطاة تحمي السيارة الفاخرة من الغبار والنظر، وهي أقل عدداً، فنقدّر أنها أغلى بنحو ${Math.round((P.truck.covered - 1) * 100)} في المئة من العادية على المسافة نفسها. اختر النوع في الحاسبة لترى الفرق بنفسك.` },
+  { q: 'لماذا طلب مني سائق السطحة سعراً أعلى بكثير من الحاسبة؟', a: `قد يكون للسعر سبب حقيقي: الليل، أو سيارة عالقة في الرمل، أو طريق جبلي أطول من المسافة المحسوبة. وقد يكون مبالغة، فقد نشرت صحيفة الوطن قصة سائق طلب 800 ريال على طريق جدة مكة ثم قبل سائق آخر 150 ريالاً. اسأل عن سبب الفرق، واطلب سعراً من سائق ثان قبل أن توافق.` },
+  { q: 'هل أدفع سعر عودة السطحة فارغة في المشاوير الطويلة؟', a: 'في الغالب نعم، ولو لم يذكر ذلك صراحة: السائق يحسب في سعر المشوار الطويل رحلة عودته، ولذلك لا ينخفض سعر الكيلومتر كثيراً في المسافات البعيدة. إن وجدت سائقاً عائداً إلى مدينتك أصلاً فقد تحصل على سعر أقل، فاسأل عن ذلك عند الطلب.' },
+  { q: 'هل تشمل وثيقة تأمين السيارة سحبها بالسطحة؟', a: 'بعض وثائق التأمين الشامل تشمل خدمة المساعدة على الطريق والسحب، وبعضها لا يشملها، وتختلف الشروط بين الشركات. قبل أن تطلب سطحة على حسابك اتصل بشركة التأمين أو راجع الوثيقة، خصوصاً بعد حادث. وإذا دفعت بنفسك فاحتفظ بإيصال أو رسالة فيها المبلغ والمسافة.' },
+];
+const jsonLd = [webApplicationSchema({ name: 'حاسبة سعر السطحة', description: 'تقدير سعر السطحة في السعودية حسب المسافة ونوع السيارة والوقت.', path: route('home', lang), lang }), websiteSchema(lang), organizationSchema(lang), faqSchema(faqs, lang)];
+const groups = GROUPS_ORDER.map((g) => ({ g, pages: PAGES.filter((p) => p.group === g).sort((x, y) => x.order - y.order) })).filter((x) => x.pages.length);
+const facts: Array<[string, string, string]> = [
+  ['مشوار داخل المدينة (15 كم)', `نحو ${m(s15.mid)}`, `سطحة عادية، نهاراً؛ عادةً ${range(s15.low, s15.high)}`],
+  ['المشوار نفسه ليلاً', `نحو ${m(s15n.mid)}`, `بعد العاشرة مساءً؛ عادةً ${range(s15n.low, s15n.high)}`],
+  ['من جدة إلى مكة', `نحو ${m(jm.mid)}`, `${km(h.roadKm('jeddah', 'makkah'))} تقريباً`],
+  ['من الرياض إلى جدة', `نحو ${m(rj.mid)}`, `${km(h.roadKm('riyadh', 'jeddah'))} تقريباً؛ عادةً ${range(rj.low, rj.high)}`],
+  ['كل 100 كم إضافية', `من ${h.num(h.lo100)} إلى ${m(h.hi100)}`, 'تقريباً، فوق أجرة المجيء والتحميل'],
+  ['إخراج سيارة غارزة في رمل أو حفرة', `${m(P.recovery.low)} فأكثر`, `يضاف إلى سعر المشوار؛ حتى ${m(P.recovery.high)}`],
+];
+const resume = `سعر السطحة في السعودية لا تحدده تسعيرة رسمية، بل يتفق عليه بين العميل والسائق، ولهذا تتفاوت الأسعار كثيراً من مشوار إلى آخر. جمعنا أسعاراً معلنة في موقع السوق المفتوح وموقع مستعمل للإعلانات وأسعاراً نشرتها صحيفة الوطن، ثم استخرجنا منها قاعدة بسيطة: أجرة مجيء وتحميل بين ${m(P.price.low.base)} و${m(P.price.high.base)} يغطي الوصول والتحميل، ثم ${h.per100}. بهذه القاعدة يقع مشوار ${km(15)} داخل المدينة ${range(s15.low, s15.high)}، والمشوار من جدة إلى مكة ${range(jm.low, jm.high)}، ومن الرياض إلى جدة ${range(rj.low, rj.high)}، لسيارة صغيرة بسطحة عادية نهاراً. السطحة الهيدروليك والمغطاة والليل والسيارة الكبيرة ترفع السعر، والحاسبة تحسب ذلك كله في متصفحك دون أن تطلب رقم جوال. اعرف الرقم المعقول قبل أن تتصل بأي سائق، حتى تميز العرض العادل من العرض المبالغ فيه، وحتى تعرف متى تطلب سعراً ثانياً.`;
+---
+<PageLayout title="سعر السطحة في السعودية 2026: داخل المدينة وبين المدن" description="كم سعر السطحة في السعودية؟ حاسبة تقدّر السعر حسب المسافة ونوع السيارة ونوع السطحة والوقت، داخل المدينة وبين المدن، مبنية على أسعار معلنة مؤرخة، بلا رقم جوال." lang={lang} jsonLd={jsonLd} faqs={faqs} sources={(['uqnArt39', 'sasoTR', 'momahTow', 'alwatanTow', 'opensooqRiyadh', 'mstamlDammam'] as const).map((k) => ({ name: P.sources[k].label.ar, url: P.sources[k].url }))}>
+  <header class="mb-3">
+    <h1 class="text-[1.75rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">سعر السطحة في السعودية 2026: احسبه قبل أن تتصل</h1>
+    <p class="mt-2 text-base text-navy-800 sm:text-lg">سعر السطحة في السعودية داخل المدينة أو بين مدينتين، من أسعار معلنة رصدناها بتواريخها.</p>
+    <p class="mt-1 text-base font-medium text-navy-900 sm:text-lg">لا نرسل سطحة. نعطيك السعر المعقول لتتفق مع أي سائق تتصل به.</p>
+  </header>
+  <CityChips lang={lang} />
+  <div data-outil class="mb-4"><SathaCalc client:load story={false} mode="city" methodHref={route('method', lang)} idPrefix="r" lang={lang} /></div>
+  <section class="not-prose mb-8" aria-labelledby="keys-title">
+    <h2 id="keys-title" class="text-2xl font-bold text-navy-900">ستة أسعار تعرفها قبل أن تتصل</h2>
+    <dl class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {facts.map(([t, v, s]) => <div class="border-s-4 border-accent-500 ps-4"><dt class="text-sm text-navy-800">{t}</dt><dd class="text-xl font-semibold text-navy-900">{v}</dd><dd class="text-sm text-navy-700">{s}</dd></div>)}
+    </dl>
+  </section>
+  <div id="qissa-800" class="mb-8 callout callout-warning not-prose scroll-mt-24"><span class="callout-title">800 ريال أم 150؟</span><p>تعطلت سيارة على طريق جدة مكة السريع. أول سائق طلب 800 ريال، وبعد انتظار ومفاوضة قبل سائق آخر 150 ريالاً. {h.jmLine()} القصة في تقرير <Fragment set:html={src('alwatanTow', 'صحيفة الوطن')} />، وذكر التقرير أن بعض السائقين يتفقون على رفع الأسعار، لذلك اتصل بأكثر من سائق.</p></div>
+  {/* Testeurs naïfs (9e passage) : accueil trop long ; après le résultat, seuls les six prix et l'histoire 800/150 restent ouverts. */}
+  <details id="home-plus" class="mb-8 rounded-lg border border-navy-200 p-3"><summary class="cursor-pointer list-none text-center text-lg font-semibold text-navy-900 [&::-webkit-details-marker]:hidden">اقرأ المزيد: الأنواع والمدن والمشاوير ومصادر الأرقام ▾</summary>
+  <div class="mt-4">
+  <Clamp text={resume} id="clamp-home" class="mb-3" lang={lang} />
+  <p class="mb-8 text-sm text-navy-800 max-sm:text-base">أسعار رُصدت في {date(P.retrieved_at)} · آخر تحديث <time datetime={LAST_UPDATED}>{date(LAST_UPDATED)}</time> · موقع مستقل يجمع أسعار السطحة المعلنة. لا نبيع خدمة ولا نأخذ عمولة · <a href={route('method', lang)} class="underline hover:text-navy-900">من أين جاءت هذه الأرقام؟</a> · <a href={route('about', lang)} class="underline hover:text-navy-900">من نحن</a></p>
+
+  <div class="prose prose-slate max-w-none">
+    <h2>أنواع السطحات وأثرها في السعر</h2>
+    <p><strong>السطحة العادية</strong> شاحنة بأرضية مسطحة ترفع السيارة عليها بالونش على منحدر. هي الأكثر انتشاراً والأرخص، وتناسب أغلب السيارات العادية والجيبات. <strong>السطحة الهيدروليك</strong> تميل أرضيتها كلها حتى تقترب من الأرض، فيصعد عليها الإطار دون أن يلمس مقدمة السيارة، وهي الخيار الصحيح للسيارات المنخفضة والرياضية والسيارات التي تعطلت بعد حادث في مقدمتها. {h.hydLine()} <strong>السطحة المغطاة</strong> صندوق مغلق يحمي السيارة من الغبار والحصى والعيون، يستعمل للسيارات الفاخرة والكلاسيكية، وهي قليلة فتطلب مسبقاً في الغالب، ونقدّر أنها أغلى بنحو {Math.round((P.truck.covered - 1) * 100)} في المئة من العادية. التفصيل والأسعار في صفحة <Fragment set:html={a('satha-hydraulic', 'السطحة الهيدروليك')} />.</p>
+    <details class="lire-plus"><summary>اقرأ المزيد ▾</summary>
+    <p>هناك أيضاً الونش الذي يسحب السيارة على عجلتين، وهو أرخص أحياناً، لكنه لا يناسب السيارات ذات الدفع الرباعي الدائم ولا كثيراً من السيارات الأوتوماتيكية في المسافات الطويلة، لأن العجلات التي تبقى على الأرض تدور ومعها أجزاء من ناقل الحركة. إذا لم تكن متأكداً من نوع سيارتك فاطلب سطحة تحمل السيارة كاملة.</p>
+    </details>
+
+    <h2>لماذا تتفاوت أسعار السطحة كثيراً: ما رصدناه بتواريخه</h2>
+    <p>من يبحث عن سعر السطحة يجد إعلانات بأسعار لا يمكن أن تكون حقيقية، مثل سطحة في الرياض بريال واحد أو في جدة بعشرة ريالات، وهي أرقام توضع لتظهر الإعلانات في نتائج البحث. ويجد في المقابل قصصاً عن أسعار مبالغ فيها.</p>
+  </div>
+  <div class="prose prose-slate max-w-none">
+    <p>التقرير نفسه ذكر أسعاراً متداولة بين جدة ومكة والمدينة ونجران، وكلها تقع داخل نطاق الحاسبة.</p>
+    <p>لذلك لا نعتمد على إعلان واحد، ولا نأخذ أي رقم دون مصدره. الجدول التالي يعرض كل سعر دخل في التقدير، بتاريخ رصده ورابطه. التقرير الصحفي يعود إلى مايو 2024، والإعلانات رُصدت في {date(P.retrieved_at)}، ونعيد الرصد كل ثلاثة أشهر. إذا وجدت سعراً حديثاً يخالف هذه الأرقام فأرسله إلينا من صفحة التواصل.</p>
+  </div>
+  <details class="mb-8 rounded-lg border border-navy-200 p-3"><summary class="cursor-pointer font-semibold text-navy-900">جدول الأسعار المرصودة بمصادرها</summary><Fragment set:html={h.obsTable()} /></details>
+
+  <div class="prose prose-slate max-w-none">
+    <h2 id="cities-title">سعر السطحة في المدن الكبرى</h2>
+    <p>نطبق القاعدة نفسها في كل المدن، لأن الأسعار المعلنة التي رصدناها في الرياض والدمام وجدة متقاربة، ولا نملك بعد أسعاراً مؤرخة تبرر سعراً مختلفاً لكل مدينة. ما يتغير هو المسافة التي تدخلها. صفحة كل مدينة تضبط الحاسبة عليها وتعطي المسافات منها إلى المدن الأخرى: <Fragment set:html={CITY_PAGES.map((c) => a(`satha-${c}`, h.city(c))).join('، ')} />.</p>
+  </div>
+
+  <div class="prose prose-slate max-w-none">
+    <h2>أشهر مشاوير السطحة بين المدن</h2>
+    <p>المشاوير بين المدن أكثر ما يختلف فيه السعر، لأن السائق يحسب الطريق ذهاباً وعودة، ولأن بعض الطرق تمر بجبال تزيد المسافة الفعلية عن الخط المستقيم. الجدول التالي يرتب أشهر المشاوير من الأقصر إلى الأطول. المسافة تقريبية، ويمكنك تعديلها في الحاسبة إذا كنت تعرف الطريق. ولمزيد من المسارات انظر صفحة <Fragment set:html={a('satha-bayn-almudun', 'السطحة بين المدن')} />.</p>
+  </div>
+  <Fragment set:html={h.tab(h.tripHead, [...ROUTES_TOP].sort(([a1, b1], [a2, b2]) => h.roadKm(a1, b1) - h.roadKm(a2, b2)).map(([x, y]) => h.tripRow(x, y)), 'سعر تقديري لسيارة صغيرة نهاراً')} />
+
+  <div class="prose prose-slate max-w-none">
+    <h2>الليل والسيارة الكبيرة والسيارة العالقة</h2>
+    <p>نرفع السعر في الليل بنحو الربع، وهو تقدير لما يطلبه السائقون بعد العاشرة مساءً حين يقل عددهم.</p>
+<details class="lire-plus"><summary>اقرأ المزيد ▾</summary>
+    <p>للجيب والونيت نضيف نحو عشرة في المئة، وللفان والسيارات الكبيرة حتى ثلاثة أطنان ونصف نحو 35 في المئة، لأنها تحتاج سطحة أطول وربطاً أدق. أما السيارة الغارزة في الرمل أو الواقعة في حفرة أو المحشورة في موقف ضيق فنضيف لها مبلغاً بين {range(P.recovery.low, P.recovery.high)}، لأن إخراجها عمل مستقل قبل التحميل. هذه كلها تقديرات منا، لا أرقام رسمية، والحاسبة تبين لك أثر كل منها في الصف الخاص به.</p>
+    </details>
+
+  </div>
+  <details class="mb-8 rounded-lg border border-navy-200 p-3"><summary class="cursor-pointer text-lg font-semibold text-navy-900">من أين جاءت هذه الأرقام؟</summary>
+  <div class="prose prose-slate mt-3 max-w-none">
+    <h2>كيف يحسب سائق السطحة السعر</h2>
+    <p>حين تتصل بسائق سطحة يسألك ثلاثة أسئلة: أين السيارة، وإلى أين تريدها، وما نوعها. الجواب عن السؤالين الأولين يعطيه المسافة، وهي أكبر ما يؤثر في السعر. يبدأ السائق من مبلغ يغطي خروجه إليك وتحميل السيارة وربطها وإنزالها، وهذا المبلغ يبقى تقريباً ثابتاً ولو كان المشوار قصيراً جداً، ولذلك لا تجد في الإعلانات الجادة مشواراً داخل المدينة بأقل من {m(100)} تقريباً. ثم يضيف على كل كيلومتر من الطريق ما يغطي الوقود والوقت واستهلاك الشاحنة، وفي المشاوير الطويلة يحسب ضمناً رحلة عودته فارغاً.</p>
+    <p>هذا ما فعلناه في الحاسبة. أخذنا الأسعار التي رصدناها، وكل منها مشوار معروف المسافة تقريباً، ورسمنا خطين: خطاً أدنى يبدأ من {m(P.price.low.base)} ويضيف {m(h.lo100)} لكل 100 كم، وخطاً أعلى يبدأ من {m(P.price.high.base)} ويضيف {m(h.hi100)} لكل 100 كم. كل سعر رصدناه يقع بين الخطين، ما عدا طلب الـ800 ريال المبالغ فيه، والاختبارات الآلية للموقع تتحقق من ذلك عند كل تحديث. ما بين الخطين هو النطاق الذي تعرضه الحاسبة، ونسمي منتصفه السعر المعقول.</p>
+    <p>بعد ذلك تأتي العوامل التي ترفع السعر. نوع السطحة أولها: الهيدروليك أغلى قليلاً من العادية، والمغطاة أغلى بكثير. ثم نوع السيارة: الجيب والونيت أثقل وأكبر، والفان والسيارات الكبيرة تحتاج سطحة أطول. ثم الوقت: في الليل يقل عدد السائقين ويرتفع السعر. وأخيراً حال السيارة: سيارة على الطريق تحمّل في دقائق، وسيارة غارزة في الرمل أو في حفرة تحتاج سحباً بالونش ووقتاً أطول، فيضاف إليها مبلغ مستقل.</p>
+
+    <h2>النشاط مرخص: ما تقوله الأنظمة</h2>
+    <p>نقل السيارات وسحب المركبات بأجر نشاط تنظمه الهيئة العامة للنقل بلائحة تنفيذية خاصة. من أحكامها المعروفة أن مركبة النقل لا تحمل أكثر من سيارتين، وأن مركبة السحب لا تسحب أكثر من سيارة واحدة، وقد فرضت الهيئة هوية موحدة لهذه المركبات. وعُدّلت المادة 39 من اللائحة فصار لكل ذي مصلحة أن يعترض على المخالفة أمام الهيئة خلال 60 يوماً من إبلاغه، كما نشرت <Fragment set:html={src('uqnArt39', 'جريدة أم القرى')} />. أما تجهيزات المركبات نفسها فتحكمها <Fragment set:html={src('sasoTR', 'اللائحة الفنية للهيئة السعودية للمواصفات والمقاييس والجودة')} />. وسحب السيارات المهملة والتالفة من الشوارع عمل مختلف تقوم به البلديات وفق <Fragment set:html={src('momahTow', 'دليل وزارة البلديات والإسكان')} />، وليس له علاقة بالسعر الذي تدفعه لسطحة تطلبها بنفسك.</p>
+    <p>لا تحدد هذه الأنظمة سعراً، ولذلك يبقى السعر اتفاقاً بينك وبين السائق. لكن معرفة أن النشاط مرخص تفيدك: السطحة المرخصة تحمل هوية الهيئة، ولك أن تسأل عنها، ولك أن تتصل بالرقم الموحد للهيئة 19929 إذا تعرضت لاستغلال أو لضرر في سيارتك أثناء النقل.</p>
+  </div>
+  </details>
+  <div class="prose prose-slate max-w-none">
+    <h2>خطوات أخرى قبل أن تدفع</h2>
+    <ol>
+      <li>احسب السعر المعقول في الحاسبة قبل أن تتصل بأي سائق، حتى يكون عندك رقم تقارن به.</li>
+      <li>أعط السائق الموقع الدقيق والوجهة، وقل له نوع السيارة وحالها، فالمعلومة الناقصة تبرر رفع السعر لاحقاً.</li>
+      <li>اسأل: هل السعر شامل الوصول والتحميل والإنزال والانتظار؟ واتفق عليه قبل أن تتحرك السطحة.</li>
+      <li>إذا جاء سعر أعلى بكثير من النطاق فاسأل عن السبب، واطلب سعراً من سائق ثان.</li>
+      <li>في المشوار الطويل اسأل إن كان هناك سائق عائد إلى مدينتك، فقد يقبل سعراً أقل.</li>
+      <li>صوّر السيارة قبل التحميل من الجهات الأربع، فالصور تحميك إن حدث ضرر أثناء النقل.</li>
+      <li>إن كان عندك تأمين شامل فاتصل بالشركة قبل أن تدفع، فقد تكون خدمة السحب مشمولة.</li>
+    </ol>
+  </div>
+
+  <section class="mt-12" aria-labelledby="guides-title">
+    <h2 id="guides-title" class="text-2xl font-bold text-navy-900">كل الصفحات</h2>
+    <div class="mt-4 grid gap-x-10 gap-y-6 md:grid-cols-2">
+      {groups.map(({ g, pages }) => (
+        <div>
+          <h3 class="border-b border-navy-200 pb-1 text-sm font-semibold text-navy-600">{groupLabel(g)}</h3>
+          <ul class="mt-2 space-y-2">{pages.map((p) => <li><a href={route(p.id, lang)} class="font-medium text-accent-700 underline-offset-2 hover:underline">{p.nav}</a><span class="block text-sm text-navy-600">{p.card}</span></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+  </div>
+  </details>
+  <script>
+    // Ancre (#cities-title, #qissa-800…) dans le repli : on l'ouvre avant de défiler.
+    const ouvre = () => { const t = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; const d = t?.closest('details'); if (d && !d.open) { d.open = true; t!.scrollIntoView(); } };
+    addEventListener('hashchange', ouvre); ouvre();
+  </script>
+</PageLayout>

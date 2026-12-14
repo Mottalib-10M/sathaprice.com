@@ -1,0 +1,47 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { LAST_UPDATED, AUTHOR_NAME } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+import { breadcrumbSchema, webPageSchema } from '../../lib/seo';
+import { helpers } from '../../lib/helpers';
+const lang = 'en';
+const h = helpers(true, lang);
+const { P, m, km, date, src, range } = h;
+const checks = P.observations.filter((o) => o.kind !== 'press-asked').map((o) => { const k = o.km ?? h.roadKm(o.city, o.to!); const e = h.est(k); return [o.note.en, km(k), m(o.price), h.rangeCell(e.low, e.high)]; });
+---
+<PageLayout title="Tow-truck price method: collected data, formula and limits" description="Where our tow-truck prices come from: dated ads and press reports, the formula we derive from them, approximate distances, and what the calculator cannot know." lang={lang} jsonLd={[webPageSchema({ name: 'How we estimate', description: 'Collected prices, formula and limits.', path: route('method', lang), lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'How we estimate', path: route('method', lang) }])]} breadcrumbs={[{ label: 'How we estimate' }]}>
+  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">How we estimate tow-truck prices</h1>
+  <p class="mt-3 text-base font-medium text-navy-900">An independent site run by a small editorial team; it sells no service and takes no commission. Published by Radif Partners. <a href={route('contact', 'en')} class="underline">Contact us</a></p>
+  <p class="mt-3 text-lg font-semibold text-navy-900">We collected real prices from ads and from the Al Watan newspaper. All fall inside our range except the SAR 800 demand, which we kept as an example of overcharging.</p>
+  <p class="mt-2 text-lg text-navy-900">Driving out and loading cost about SAR 100 to 150, then we add about SAR {h.lo100} to {h.hi100} per extra 100 km.</p>
+  <p class="mt-2 text-lg text-navy-800">The prices we collected with their dates, the formula we apply and the limits we know of. Last reviewed {date(LAST_UPDATED)}, {AUTHOR_NAME}.</p></header>
+  <div>
+  <div class="prose prose-slate max-w-none">
+    <h2>The prices behind the estimate</h2>
+    <p>We collected prices for known trips: ads on <Fragment set:html={src('opensooqRiyadhCat', 'OpenSooq')} /> and <Fragment set:html={src('mstamlDammam', 'Mstaml')} />, and prices given in a May 2024 <Fragment set:html={src('alwatanTow', 'Al Watan')} /> report. We excluded token prices such as one or ten riyals, expired ads and ads with no destination. We kept the SAR 800 a driver asked on the Jeddah–Makkah road as an example of overcharging, without using it in the calculation.</p>
+    <h2>The flatbed that lowers to the ground (hydraulic): how much dearer?</h2>
+    <p><strong>{h.hydLine()}</strong> In Riyadh we found hydraulic flatbeds advertised at about SAR 100 for short trips, roughly the standard price: that is the good price. The mark-up we add is what we expect most drivers to ask when this truck is specifically requested, especially on longer trips.</p>
+  </div>
+  <Fragment set:html={h.tab(['Trip', 'Distance', 'Price seen', 'Calculator range'], checks, 'Collected prices compared with the calculator range')} />
+  <p class="mt-2 text-base text-navy-900"><strong>{lang === 'en' ? 'Our advice:' : 'نصيحتنا:'}</strong> {h.jmLine()}</p>
+  <div class="prose prose-slate max-w-none">
+    <h2>What the calculator cannot know</h2>
+    <p>It does not know how many drivers are near you at that moment, the traffic, peak seasons such as Ramadan and Hajj in Makkah, or border fees. It does not know whether your car needs special equipment. Any of these can push the real price above the range, which is why we show a range rather than one figure, and repeat that the binding price is the one you agree before the truck moves.</p>
+    <h2>Updates</h2>
+    <p>We collect prices again every three months; the last collection was on {date(P.retrieved_at)}. If you see a recent price with its source that contradicts the calculator, send it through the <a href={route('contact', 'ar')}>contact page</a> and we will look at it in the next collection.</p>
+  </div>
+  <details class="mt-6 rounded-lg border border-navy-200 p-3"><summary class="cursor-pointer list-none font-semibold text-navy-900 [&::-webkit-details-marker]:hidden">The calculation in detail ▾</summary>
+  <div class="prose prose-slate mt-3 max-w-none">
+  <p class="text-base text-navy-900">Based on {P.observations.filter((o) => o.kind !== 'press-asked').length} advertised and reported prices we collected.</p>
+    <h2>There is no official tariff</h2>
+    <p>We searched what the Transport General Authority and the Umm Al-Qura Gazette publish for a tariff covering car transport and towing, and found none. The activity's implementing regulation covers licensing, vehicles and violations, including the amendment to Article 39 published in the <Fragment set:html={src('uqnArt39', 'Umm Al-Qura Gazette')} />, but sets no price. Every price on this site is therefore an estimate, and we say so on every page and under every result.</p>
+    <h2>The formula</h2>
+    <p>Low price = {m(P.price.low.base)} + {m(h.lo100)} per 100 km. High price = {m(P.price.high.base)} + {m(h.hi100)} per 100 km. Both are then raised for the truck (hydraulic +{Math.round((P.truck.hydraulic - 1) * 100)}%, covered +{Math.round((P.truck.covered - 1) * 100)}%), the vehicle (SUV or pickup +{Math.round((P.vehicle.suv - 1) * 100)}%, large +{Math.round((P.vehicle.large - 1) * 100)}%) and the night (+{Math.round((P.night - 1) * 100)}%); a stuck car adds {range(P.recovery.low, P.recovery.high)}; everything is rounded to the nearest ten riyals. The fair price is the middle of the range.</p>
+    <h2>The test: every collected price falls inside the standard-flatbed range</h2>
+    <p>Before each release an automated test checks that every price in the table below falls within the standard-flatbed range the formula gives for the same distance, and that the SAR 800 quote falls outside it. We compare with the standard flatbed because most ads do not say which truck they use.</p>
+    <h2>Distances</h2>
+    <p>We compute the distance between two cities from the coordinates of each city centre along the earth's surface, add {h.roadPct}% because roads are not straight, and round it to the nearest five kilometres. That gives about {km(h.roadKm('riyadh', 'jeddah'))} from Riyadh to Jeddah and about {km(h.roadKm('riyadh', 'dammam'))} from Riyadh to Dammam. On mountain roads, such as the descents from Taif or Abha, the road is longer; you can edit the distance in the calculator.</p>
+  </div>
+  </details>
+  </div>
+</PageLayout>

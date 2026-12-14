@@ -1,0 +1,26 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { YEAR, LAST_UPDATED, AUTHOR_NAME, CONTACT_EMAIL, AUTHOR_ROLE, SITE_NAMES , AUTHOR_INTRO } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+import { personSchema, organizationSchema, breadcrumbSchema, profilePageSchema } from '../../lib/seo';
+import { displayDate } from '../../lib/format';
+const lang = 'en';
+---
+<PageLayout title="Satha Price team: who publishes this tow-truck calculator" description="Who is behind Satha Price, how we collect and date Saudi tow-truck prices, why we never ask for a mobile number, and why we are not a towing firm or authority." lang={lang} jsonLd={[personSchema(lang), organizationSchema(lang), profilePageSchema({ path: route('about', lang), lang }), breadcrumbSchema([{ name: 'Home', path: route('home', lang) }, { name: 'About', path: route('about', lang) }])]} breadcrumbs={[{ label: 'About' }]}>
+  <header class="mb-6"><h1 class="text-3xl font-bold text-navy-900 md:text-4xl">About us</h1></header>
+  <div class="prose prose-slate max-w-none">
+    <div class="not-prose mb-6"><p class="text-lg font-semibold text-navy-900">{AUTHOR_INTRO[lang]}</p><p class="text-navy-700">{AUTHOR_ROLE[lang]}</p></div>
+    <p>{SITE_NAMES[lang]} is published by Radif Partners, an independent publisher of calculators and practical guides. The project started in November 2026 from reading search results for "satha" and "tow truck Riyadh": ads at token prices that mean nothing, company directories saying "price on request", apps that show a price only after you book, and not one page telling a stranded driver what a tow usually costs.</p>
+    <h2>What we do</h2>
+    <p>We collect advertised and reported prices for known trips, keep the date and link of each one, and derive a range that estimates the price for any distance, truck, vehicle and time. It all runs in your browser, with no account and no mobile number.</p>
+    <h2>What we are not</h2>
+    <p>We are not a towing company, a booking app, a broker taking a cut from drivers, or a government body, and we do not speak for the Transport General Authority. We do not send trucks and do not guarantee any price. The binding price is the one you agree with the driver.</p>
+    <h2>Funding and your data</h2>
+    <p>The site is free. What you enter in the calculator stays on your device. No driver or company pays to have its price shown; if ads ever appear, they will not sit above the calculator or inside the result.</p>
+    <h2>Not on the site yet</h2>
+    <p>Booking a truck from the site, car-carrier prices for moving several cars between cities, and towing prices for heavy trucks and buses. We will add what we can check with dated prices.</p>
+    <h2>Contact</h2>
+    <p>A recent price that contradicts the calculator? Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. See also <a href={route('method', lang)}>how we estimate</a> and the <a href={route('terms', lang)}>legal notice</a>.</p>
+    <p class="text-sm text-navy-600">Prices as collected in {YEAR}, last reviewed <time datetime={LAST_UPDATED}>{displayDate(LAST_UPDATED, 'en-SA')}</time>.</p>
+  </div>
+</PageLayout>

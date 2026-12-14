@@ -1,0 +1,20 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { CONTACT_EMAIL, SITE_NAMES } from '../../data/site-config';
+import { route } from '../../i18n/routes';
+import { contactPageSchema } from '../../lib/seo';
+const lang = 'ar';
+const description = 'راسلنا إذا رأيت سعر سطحة حديثاً يخالف الحاسبة، أو مسافة خاطئة بين مدينتين، أو أردت تضمين الحاسبة في موقعك. لا نرسل سطحات ولا نقدم عروض أسعار.';
+---
+<PageLayout title={`التواصل مع ${SITE_NAMES[lang]}: سعر جديد أو خطأ أو تضمين`} description={description} lang={lang} noindex={true} jsonLd={[contactPageSchema({ name: 'التواصل', description, path: route('contact', lang), lang })]} breadcrumbs={[{ label: 'التواصل' }]} showAuthor={false}>
+  <div class="prose prose-slate max-w-none">
+    <h1>التواصل</h1>
+    <p>البريد: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. نرد عادة خلال أسبوع.</p>
+    <h2>سعر حديث يخالف الحاسبة</h2>
+    <p>أرسل السعر والمشوار (من أين إلى أين) ونوع السطحة والتاريخ، ورابط الإعلان إن وجد، دون اسم السائق أو رقمه. ندرس كل سعر في الرصد التالي، وإن غيّر النطاق أضفناه إلى جدول الأسعار المرصودة مع مصدره.</p>
+    <h2>تضمين الحاسبة</h2>
+    <p>المواقع والمنتديات ومجموعات أصحاب السيارات يمكنها تضمين الحاسبة مجاناً: <a href={route('widget', lang)}>ضع الحاسبة في موقعك</a>.</p>
+    <h2>ما لا نقدمه</h2>
+    <p>لسنا شركة سطحات: لا نرسل سطحة، ولا نعطي رقم سائق، ولا نضمن سعراً. للشكوى من سائق أو شركة سحب مرخصة تواصل مع الهيئة العامة للنقل على الرقم الموحد 19929.</p>
+  </div>
+</PageLayout>

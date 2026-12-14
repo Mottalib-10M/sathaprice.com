@@ -1,0 +1,140 @@
+---
+/** English home (pillar), written for English speakers living or driving in Saudi Arabia: same estimator, same data. */
+import PageLayout from '../layouts/PageLayout.astro';
+import Clamp from './Clamp.astro';
+import SathaCalc from './calc/SathaCalc';
+import CityChips from './CityChips.astro';
+import { route } from '../i18n/routes';
+import { PAGES_EN } from '../lib/guides';
+import { groupLabel, GROUPS_ORDER } from '../i18n/nav';
+import { helpers } from '../lib/helpers';
+import { LAST_UPDATED, AUTHOR_NAME } from '../data/site-config';
+import { faqSchema, webApplicationSchema, websiteSchema, organizationSchema } from '../lib/seo';
+import type { CityId } from '../lib/engine/params';
+const lang = 'en';
+const h = helpers(true, lang);
+const { P, m, km, range, est, rt, src, a, date } = h;
+const s15 = est(15), s15n = est(15, 'flatbed', 'sedan', true), rj = rt('riyadh', 'jeddah'), jm = rt('jeddah', 'makkah'), rd = rt('riyadh', 'dammam');
+const CITY_PAGES: CityId[] = ['riyadh', 'jeddah', 'makkah', 'madinah', 'dammam', 'khobar', 'taif', 'tabuk', 'abha', 'buraidah', 'khamis', 'hail'];
+const ROUTES_TOP: Array<[CityId, CityId]> = [['jeddah', 'makkah'], ['dammam', 'jubail'], ['riyadh', 'kharj'], ['dammam', 'hofuf'], ['makkah', 'taif'], ['riyadh', 'buraidah'], ['riyadh', 'dammam'], ['jeddah', 'madinah'], ['jeddah', 'najran'], ['madinah', 'yanbu'], ['riyadh', 'hail'], ['riyadh', 'abha'], ['riyadh', 'jeddah'], ['dammam', 'jeddah']];
+const faqs = [
+  { q: 'How much is a tow truck in Saudi Arabia for a short trip in town?', a: `Short in-town tows are usually advertised at ${m(100)} to ${m(150)}. Our estimate for ${km(15)} on a standard flatbed, small car, daytime, is ${range(s15.low, s15.high)}, and about ${m(s15n.mid)} at night. There is no official tariff, so agree the full price before the truck moves.` },
+  { q: 'What does "satha" mean, and is it the same as a tow truck?', a: 'Satha (سطحة) is the Saudi word for a flatbed tow truck, the kind that carries the whole car on its deck. Drivers and ads use it for almost every breakdown or recovery job. A winch truck that drags the car on two wheels is a "winsh" (ونش). When you call, saying "satha" gets you a flatbed.' },
+  { q: 'How is the price of an intercity tow worked out?', a: `Drivers charge a call-out and loading fee for coming out, loading and unloading, then a rate per kilometre that also pays for the empty trip back. From the prices we collected we derived ${m(P.price.low.base)} to ${m(P.price.high.base)} plus ${h.per100}. Riyadh to Dammam comes out at ${range(rd.low, rd.high)}.` },
+  { q: 'Does the Transport General Authority set tow-truck prices?', a: 'Not that we could find. The Transport General Authority licenses the car transport and towing activity and sets rules for the trucks, such as a uniform livery and how many cars one truck may carry, but it publishes no price list. The price is agreed between you and the driver, which is why knowing the usual range helps.' },
+  { q: 'Why was I quoted far more than the calculator shows?', a: 'Sometimes for a real reason: night time, a car stuck in sand, a mountain road longer than the straight-line distance, or a covered truck. Sometimes not: Al Watan newspaper reported a driver asking SAR 800 on the Jeddah–Makkah road before another accepted SAR 150. Ask what the difference is for, and get a second quote.' },
+  { q: 'Will my car insurance pay for the tow?', a: 'Some comprehensive policies include roadside assistance and towing, others do not, and the terms differ between insurers. Before paying a tow yourself, call your insurer or check the policy, especially after an accident. If you do pay, keep a receipt or a message showing the amount, the route and the date.' },
+  { q: 'Can a tow truck take my car across the causeway to Bahrain?', a: 'Crossing a border involves customs and the paperwork of both countries, and few local drivers do it. The calculator only covers trips inside Saudi Arabia and does not include any border fees. For a cross-border move, ask a licensed car transport company for a written quote that lists every fee.' },
+];
+const jsonLd = [webApplicationSchema({ name: 'Tow-truck price calculator', description: 'Estimate the price of a tow truck (satha) in Saudi Arabia by distance, vehicle and time.', path: route('home', lang), lang }), websiteSchema(lang), organizationSchema(lang), faqSchema(faqs, lang)];
+const groups = GROUPS_ORDER.map((g) => ({ g, pages: PAGES_EN.filter((p) => p.group === g).sort((x, y) => x.order - y.order) })).filter((x) => x.pages.length);
+const facts: Array<[string, string, string]> = [
+  ['Trip in town (15 km)', `about ${m(s15.mid)}`, `standard flatbed, daytime; usually ${range(s15.low, s15.high)}`],
+  ['Same trip at night', `about ${m(s15n.mid)}`, `after about 10 pm; usually ${range(s15n.low, s15n.high)}`],
+  ['Jeddah to Makkah', `about ${m(jm.mid)}`, `about ${km(h.roadKm('jeddah', 'makkah'))}`],
+  ['Riyadh to Jeddah', `about ${m(rj.mid)}`, `about ${km(h.roadKm('riyadh', 'jeddah'))}; usually ${range(rj.low, rj.high)}`],
+  ['Each extra 100 km', `SAR ${h.num(h.lo100)} to ${h.num(h.hi100)}`, 'roughly, on top of the call-out and loading fee'],
+  ['Pulling out a stuck car', `${m(P.recovery.low)} or more`, `added to the trip price; up to ${m(P.recovery.high)}`],
+];
+const resume = `Saudi Arabia has no official tow-truck tariff: the price of a satha (flatbed tow truck) is agreed between you and the driver, which is why quotes vary so much. We collected advertised prices on OpenSooq and Mstaml and prices reported by Al Watan newspaper, and derived a simple rule from them: a call-out and loading fee of ${m(P.price.low.base)} to ${m(P.price.high.base)} that covers coming out and loading, plus ${h.per100}. With that rule, a ${km(15)} tow in town comes out at ${range(s15.low, s15.high)}, Jeddah to Makkah at ${range(jm.low, jm.high)}, and Riyadh to Jeddah at ${range(rj.low, rj.high)}, for a small car on a standard flatbed in daytime. A hydraulic or covered truck, night time and a large vehicle all raise the price, and the calculator works all of it out in your browser without asking for a mobile number.`;
+---
+<PageLayout title="Tow truck price in Saudi Arabia 2026: in town and intercity" description="How much is a tow truck (satha) in Saudi Arabia? Estimate it by distance, vehicle, truck and time, in town or between cities, from dated advertised prices." lang={lang} jsonLd={jsonLd} faqs={faqs} sources={(['uqnArt39', 'sasoTR', 'momahTow', 'alwatanTow', 'opensooqRiyadh', 'mstamlDammam'] as const).map((k) => ({ name: P.sources[k].label.en, url: P.sources[k].url }))}>
+  <header class="mb-3">
+    <h1 class="text-[1.75rem] font-bold text-navy-900 max-sm:leading-tight sm:text-3xl md:text-4xl">Tow truck price in Saudi Arabia 2026: work it out before you call</h1>
+    <p class="mt-2 text-base text-navy-800 sm:text-lg">Tow truck price in Saudi Arabia, in town or between cities, from dated ads.</p>
+    <p class="mt-1 text-base font-medium text-navy-900 sm:text-lg">We do not send a tow truck. We give you the fair price so you can agree it with any driver you call.</p>
+  </header>
+  <CityChips lang={lang} />
+  <div data-outil class="mb-4"><SathaCalc client:load story={false} mode="city" methodHref={route('method', lang)} idPrefix="r" lang={lang} /></div>
+  <section class="not-prose mb-8" aria-labelledby="keys-title">
+    <h2 id="keys-title" class="text-2xl font-bold text-navy-900">Six prices to know before you call</h2>
+    <dl class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {facts.map(([t, v, s]) => <div class="border-s-4 border-accent-500 ps-4"><dt class="text-sm text-navy-800">{t}</dt><dd class="text-xl font-semibold text-navy-900">{v}</dd><dd class="text-sm text-navy-700">{s}</dd></div>)}
+    </dl>
+  </section>
+  <div id="qissa-800" class="mb-8 callout callout-warning not-prose scroll-mt-24"><span class="callout-title">SAR 800 or 150?</span><p>A car broke down on the Jeddah–Makkah expressway. The first driver asked SAR 800; after waiting and haggling, another took SAR 150. {h.jmLine()} The story is in an <Fragment set:html={src('alwatanTow', 'Al Watan report')} />. The report also says some drivers agree to push prices up, so call more than one driver.</p></div>
+  {/* Testeurs naïfs (9e passage) : accueil trop long ; après le résultat, seuls les six prix et l'histoire 800/150 restent ouverts. */}
+  <details id="home-plus" class="mb-8 rounded-lg border border-navy-200 p-3"><summary class="cursor-pointer list-none text-center text-lg font-semibold text-navy-900 [&::-webkit-details-marker]:hidden">Read more: truck types, cities, trips and sources ▾</summary>
+  <div class="mt-4">
+  <Clamp text={resume} id="clamp-home" class="mb-3" lang={lang} />
+  <p class="mb-8 text-sm text-navy-800 max-sm:text-base">Prices collected on {date(P.retrieved_at)} · last updated <time datetime={LAST_UPDATED}>{date(LAST_UPDATED)}</time> · An independent site that collects advertised tow-truck prices. We sell no service and take no commission · <a href={route('method', lang)} class="underline hover:text-navy-900">How we estimate</a> · <a href={route('about', lang)} class="underline hover:text-navy-900">About us</a></p>
+
+  <div class="prose prose-slate max-w-none">
+    <h2>Types of tow truck and what they cost</h2>
+    <p>A <strong>standard flatbed</strong> is a truck with a flat deck; the car is winched up a ramp onto it. It is the most common and the cheapest, and suits most ordinary cars and SUVs. On a <strong>hydraulic flatbed</strong> the whole deck tilts down until it almost touches the ground, so the tyres roll on without the front bumper scraping. It is the right choice for low and sports cars and for cars damaged at the front; {h.hydLine()} A <strong>covered flatbed</strong> is an enclosed box that keeps a luxury or classic car away from dust, stones and eyes; there are few of them, they are usually booked ahead, and we estimate them at about {Math.round((P.truck.covered - 1) * 100)} per cent dearer than the standard price for the same distance. Details on the <Fragment set:html={a('satha-hydraulic', 'hydraulic flatbed')} /> page.</p>
+    <details class="lire-plus"><summary>Read more ▾</summary>
+    <p>There is also the winch truck that drags the car on two wheels. It is sometimes cheaper, but it does not suit permanent four-wheel-drive vehicles, nor many automatics over long distances, because the wheels left on the road keep turning parts of the transmission. If you are not sure about your car, ask for a flatbed that carries the whole vehicle.</p>
+    </details>
+
+    <h2>Why tow-truck prices vary so much: what we collected, with dates</h2>
+    <p>Search for a tow-truck price and you will find ads that cannot be real, such as a satha in Riyadh for one riyal or in Jeddah for ten, numbers put there to make the ad show up in search results. You will also find stories of prices that are far too high.</p>
+  </div>
+  <div class="prose prose-slate max-w-none">
+    <p>The same report gave going rates between Jeddah, Makkah, Madinah and Najran, all of them inside the calculator's range.</p>
+    <p>That is why we never rely on a single ad, and never use a figure without its source. The table below lists every price that went into the estimate, with the date we saw it and a link. The newspaper report dates from May 2024; the ads were collected on {date(P.retrieved_at)}, and we collect again every three months. If you have a recent price that contradicts these figures, send it to us through the contact page.</p>
+  </div>
+  <details class="mb-8 rounded-lg border border-navy-200 p-3"><summary class="cursor-pointer font-semibold text-navy-900">Table of collected prices with sources</summary><Fragment set:html={h.obsTable()} /></details>
+
+  <div class="prose prose-slate max-w-none">
+    <h2 id="cities-title">Tow-truck prices in the main cities</h2>
+    <p>We apply the same rule in every city, because the advertised prices we collected in Riyadh, Dammam and Jeddah are close to each other, and we do not yet have dated prices that would justify a different rate per city. What changes is the distance you enter. Each city page sets the calculator to that city and lists distances to the others: <Fragment set:html={CITY_PAGES.map((c) => a(`satha-${c}`, h.city(c))).join(', ')} />.</p>
+  </div>
+
+  <div class="prose prose-slate max-w-none">
+    <h2>The most common intercity tows</h2>
+    <p>Intercity trips are where quotes differ most, because the driver prices the road both ways and because some routes climb mountains that make the real distance longer than a straight line. The table ranks common trips from shortest to longest. Distances are approximate; you can change them in the calculator if you know the road. For more routes see <Fragment set:html={a('satha-bayn-almudun', 'intercity tow trucks')} />.</p>
+  </div>
+  <Fragment set:html={h.tab(h.tripHead, [...ROUTES_TOP].sort(([a1, b1], [a2, b2]) => h.roadKm(a1, b1) - h.roadKm(a2, b2)).map(([x, y]) => h.tripRow(x, y)), 'Estimated price, small car, daytime')} />
+
+  <div class="prose prose-slate max-w-none">
+    <h2>Night time, large vehicles and stuck cars</h2>
+    <p>We add about a quarter at night, our estimate of what drivers ask after 10 pm when fewer of them are working.</p>
+<details class="lire-plus"><summary>Read more ▾</summary>
+    <p>For an SUV or pickup we add about ten per cent, and for vans and large vehicles up to three and a half tonnes about 35 per cent, because they need a longer deck and more careful strapping. A car bogged down in sand, in a ditch or wedged in a tight car park gets {range(P.recovery.low, P.recovery.high)} added, because getting it out is a job of its own before loading. These are our estimates, not official figures, and the calculator shows the effect of each one on its own line.</p>
+    </details>
+
+  </div>
+  <details class="mb-8 rounded-lg border border-navy-200 p-3"><summary class="cursor-pointer text-lg font-semibold text-navy-900">Where do these figures come from?</summary>
+  <div class="prose prose-slate mt-3 max-w-none">
+    <h2>How a satha driver sets the price</h2>
+    <p>Call a tow-truck driver anywhere in the Kingdom and you will be asked three things: where the car is, where it is going, and what it is. The first two give the distance, which matters more than anything else. Drivers start from an amount that pays for driving out to you, loading the car, strapping it and unloading it at the other end. That part barely changes even for a very short trip, which is why serious ads almost never go below {m(100)} in town. On top of it comes an amount per kilometre of road for fuel, time and wear on the truck, and on long trips the driver quietly prices in his empty drive home.</p>
+    <p>The calculator does the same thing. We took the prices we collected, each one for a trip of known length, and drew two lines through them: a lower line starting at {m(P.price.low.base)} and adding {m(h.lo100)} per 100 km, and an upper line starting at {m(P.price.high.base)} and adding {m(h.hi100)} per 100 km. Every price we collected sits between the two lines, except the inflated SAR 800 request, and the site's automated tests check that again before each update. The space between the lines is the range the calculator shows; its middle is what we call the fair price.</p>
+    <p>Then come the things that push the price up. The type of truck first: a hydraulic flatbed costs a little more than a standard one, a covered truck a lot more. Then the vehicle: SUVs and pickups are heavier and bigger, and vans and large vehicles need a longer deck. Then the time: fewer drivers work at night, so they charge more. Finally the state of the car: a car at the roadside loads in minutes, while a car bogged down in sand or stuck in a ditch has to be winched out first, which is a separate job with its own price.</p>
+
+    <h2>A licensed activity: what the rules say</h2>
+    <p>Moving and towing cars for payment is regulated by the Transport General Authority under a dedicated implementing regulation. Among its well-known provisions, a car transporter may carry no more than two cars and a tow truck may tow only one, and the authority has imposed a uniform livery on these trucks. Article 39 of the regulation was amended so that anyone concerned may object to a violation before the authority within 60 days of being notified, as published in the <Fragment set:html={src('uqnArt39', 'Umm Al-Qura Gazette')} />. The trucks' equipment is covered by a <Fragment set:html={src('sasoTR', 'SASO technical regulation')} />. Removing abandoned and wrecked cars from the streets is a separate municipal job, carried out under a <Fragment set:html={src('momahTow', 'Ministry of Municipalities and Housing guide')} />, and has nothing to do with the price you pay for a tow you order yourself.</p>
+    <p>None of these rules sets a price, so the price stays an agreement between you and the driver. Knowing the activity is licensed still helps: a licensed truck carries the authority's livery, you can ask about it, and you can call the authority's unified number 19929 if you are overcharged or your car is damaged in transit.</p>
+  </div>
+  </details>
+  <div class="prose prose-slate max-w-none">
+    <h2>More steps before you pay</h2>
+    <ol>
+      <li>Work out the fair price in the calculator before you call anyone, so you have a figure to compare with.</li>
+      <li>Give the driver the exact location and destination, and say what the car is and what state it is in; missing details justify a higher price later.</li>
+      <li>Ask whether the price covers driving out, loading, unloading and waiting, and agree it before the truck moves.</li>
+      <li>If the quote is far above the range, ask why, and get a second quote.</li>
+      <li>On a long trip, ask whether a driver is already heading back to your city; he may accept less.</li>
+      <li>Photograph the car from all four sides before loading; the photos protect you if it is damaged in transit.</li>
+      <li>If you have comprehensive insurance, call your insurer before paying; towing may be covered.</li>
+    </ol>
+  </div>
+
+  <section class="mt-12" aria-labelledby="guides-title">
+    <h2 id="guides-title" class="text-2xl font-bold text-navy-900">All pages</h2>
+    <div class="mt-4 grid gap-x-10 gap-y-6 md:grid-cols-2">
+      {groups.map(({ g, pages }) => (
+        <div>
+          <h3 class="border-b border-navy-200 pb-1 text-sm font-semibold text-navy-600">{groupLabel(g, lang)}</h3>
+          <ul class="mt-2 space-y-2">{pages.map((p) => <li><a href={route(p.id, lang)} class="font-medium text-accent-700 underline-offset-2 hover:underline">{p.nav}</a><span class="block text-sm text-navy-600">{p.card}</span></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+  </div>
+  </details>
+  <script>
+    // Ancre (#cities-title, #qissa-800…) dans le repli : on l'ouvre avant de défiler.
+    const ouvre = () => { const t = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; const d = t?.closest('details'); if (d && !d.open) { d.open = true; t!.scrollIntoView(); } };
+    addEventListener('hashchange', ouvre); ouvre();
+  </script>
+</PageLayout>

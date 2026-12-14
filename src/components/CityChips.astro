@@ -1,0 +1,27 @@
+---
+/**
+ * Raccourcis « où est votre voiture » (testeurs naïfs, 8e passage) : une flèche dit que la pastille mène à une page,
+ * et sur une page ville la ville courante est marquée (aria-current). Accueil : au-dessus du calculateur ; page ville : sous lui,
+ * pour garder la ligne de prix dans le premier écran.
+ */
+import { route } from '../i18n/routes';
+import { P, type CityId } from '../lib/engine/params';
+interface Props { lang: 'ar' | 'en'; current?: CityId; class?: string }
+const { lang, current, class: cls = 'mb-3' } = Astro.props;
+const en = lang === 'en';
+const base: CityId[] = ['riyadh', 'jeddah', 'makkah', 'madinah', 'dammam', 'khobar', 'taif', 'abha'];
+const list = current && !base.includes(current) ? [current, ...base] : base;
+const chip = 'inline-block rounded-full border px-3 py-1 text-[15px] font-medium';
+const name = (c: CityId) => (en ? P.cities[c].en : P.cities[c].ar);
+---
+<nav class={`not-prose ${cls}`} aria-labelledby="where-title">
+  <p id="where-title" class="mb-2 text-base text-navy-900"><span class="font-semibold">{current ? (en ? 'Other cities in detail:' : 'أسعار مدن أخرى بالتفصيل:') : (en ? 'Prices are similar in every city. Choose yours for details:' : 'السعر متقارب في كل المدن. اختر مدينتك للتفاصيل:')}</span></p>
+  <ul class="flex flex-wrap gap-1.5">
+    {list.map((c) => c === current
+      ? <li><a href={route(`satha-${c}` as any, lang)} aria-current="page" class={`${chip} border-accent-600 bg-accent-600 text-white`}>✓ {name(c)}</a></li>
+      : <li><a href={route(`satha-${c}` as any, lang)} class={`${chip} border-navy-300 bg-white text-navy-900 hover:bg-navy-50`}>{name(c)} {en ? '›' : '‹'}</a></li>)}
+    {/* Testeurs naïfs (9e passage) : la panne sur autoroute n'avait pas d'entrée. Le calculateur écoute [data-mode-route]. */}
+    <li><button type="button" data-mode-route class={`${chip} border-navy-300 bg-white text-navy-900 hover:bg-navy-50`}>{en ? 'Highway breakdown' : 'تعطلت على الطريق بين مدينتين'} {en ? '›' : '‹'}</button></li>
+    <li><a href={`${current ? route('home', lang) : ''}#cities-title`} class={`${chip} border-navy-300 bg-white text-navy-900 hover:bg-navy-50`}>{en ? 'Tabuk, Hail, Buraidah and more' : 'تبوك، حائل، بريدة وغيرها'} {en ? '›' : '‹'}</a></li>
+  </ul>
+</nav>

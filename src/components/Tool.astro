@@ -1,0 +1,11 @@
+---
+/** L'estimateur avec les valeurs par défaut de la page. */
+import SathaCalc from './calc/SathaCalc';
+import { route } from '../i18n/routes';
+import type { ToolDef } from '../lib/guide-types';
+interface Props { tool: ToolDef; primary?: boolean; idPrefix?: string; lang?: 'ar' | 'en' }
+const { tool, primary = false, idPrefix, lang = 'ar' } = Astro.props;
+const props = (tool.props ?? {}) as Record<string, any>;
+const id = idPrefix ?? (primary ? 'r' : 'm');
+---
+{tool.kind === 'satha' && <SathaCalc client:load {...props} methodHref={route('method', lang)} idPrefix={id} lang={lang} />}

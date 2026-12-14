@@ -1,0 +1,11 @@
+---
+/** Every English page of `src/content/pages-en/` is served under /en/<slug>/. */
+import ContentPage from '../../components/ContentPage.astro';
+import { PAGES_EN } from '../../lib/guides';
+import type { PageDef } from '../../lib/guide-types';
+export function getStaticPaths() {
+  return PAGES_EN.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+const { page } = Astro.props as { page: PageDef };
+---
+<ContentPage page={page} lang="en" />

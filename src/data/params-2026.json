@@ -1,0 +1,339 @@
+{
+  "_lisezmoi": "Paramètres du site (RECETTE §4). Il n'existe AUCUN tarif officiel de la سطحة en Arabie saoudite : la grille `price` est une ESTIMATION de Radif Partners, calée sur les prix d'annonces et de presse relevés dans `observations` (chacun avec sa date de relevé et son lien). Les coefficients (`truck`, `vehicle`, `night`, `recovery`) sont des estimations, et chaque page le dit. Distances : grand cercle entre les coordonnées × `roadFactor` (approximation ±10 %). Relevé à refaire chaque trimestre.",
+  "year": 2026,
+  "retrieved_at": "2026-11-23",
+  "valid_from": "2026-11-23",
+  "valid_to": "2027-02-28",
+  "price": {
+    "low": {
+      "base": 100,
+      "perKm": 0.55
+    },
+    "high": {
+      "base": 150,
+      "perKm": 1.0
+    },
+    "roadFactor": 1.1,
+    "maxKm": 2500
+  },
+  "truck": {
+    "flatbed": 1.0,
+    "hydraulic": 1.15,
+    "covered": 1.8
+  },
+  "vehicle": {
+    "sedan": 1.0,
+    "suv": 1.1,
+    "large": 1.35
+  },
+  "night": 1.25,
+  "recovery": {
+    "low": 100,
+    "high": 250
+  },
+  "observations": [
+    {
+      "id": "osRiyadhNorth",
+      "city": "riyadh",
+      "to": null,
+      "km": 15,
+      "price": 150,
+      "kind": "ad",
+      "source": "opensooqRiyadh",
+      "seen": "2026-11-23",
+      "note": {
+        "ar": "إعلان سطحة شمال الرياض (النرجس، الياسمين) داخل المدينة",
+        "en": "North Riyadh (Al-Narjis, Al-Yasmin) in-town tow ad"
+      }
+    },
+    {
+      "id": "osRiyadhShort",
+      "city": "riyadh",
+      "to": null,
+      "km": 10,
+      "price": 100,
+      "kind": "ad",
+      "source": "opensooqRiyadhCat",
+      "seen": "2026-11-23",
+      "note": {
+        "ar": "إعلانات سطحة هيدروليك في الرياض لمشاوير قصيرة، كثير منها بنحو 100 ريال",
+        "en": "Riyadh hydraulic flatbed ads for short trips, many around SAR 100"
+      }
+    },
+    {
+      "id": "osRiyadhQassim",
+      "city": "riyadh",
+      "to": "buraidah",
+      "km": null,
+      "price": 500,
+      "kind": "ad",
+      "source": "opensooqRiyadhEn",
+      "seen": "2026-11-23",
+      "note": {
+        "ar": "إعلان واحد في الرياض بسعر 500 ريال لأي وجهة من أربع (القصيم وحائل والمجمعة والزلفي)؛ قارناه بمشوار الرياض إلى بريدة",
+        "en": "One Riyadh ad at SAR 500 for any of four destinations (Qassim, Hail, Majmaah, Zulfi); we compare it with Riyadh to Buraidah"
+      }
+    },
+    {
+      "id": "msDammam",
+      "city": "dammam",
+      "to": null,
+      "km": 15,
+      "price": 150,
+      "kind": "ad",
+      "source": "mstamlDammam",
+      "seen": "2026-11-23",
+      "note": {
+        "ar": "إعلان سطحة الدمام والخبر والجبيل",
+        "en": "Dammam, Khobar and Jubail tow ad"
+      }
+    },
+    {
+      "id": "wtJeddahMakkah",
+      "city": "jeddah",
+      "to": "makkah",
+      "km": null,
+      "price": 150,
+      "kind": "press",
+      "source": "alwatanTow",
+      "seen": "2024-05-16",
+      "note": {
+        "ar": "صحيفة الوطن: من جدة إلى مكة نحو 150 ريالاً",
+        "en": "Al Watan: Jeddah to Makkah about SAR 150"
+      }
+    },
+    {
+      "id": "wtJeddahMadinah",
+      "city": "jeddah",
+      "to": "madinah",
+      "km": null,
+      "price": 400,
+      "kind": "press",
+      "source": "alwatanTow",
+      "seen": "2024-05-16",
+      "note": {
+        "ar": "صحيفة الوطن: من جدة إلى المدينة نحو 400 ريال",
+        "en": "Al Watan: Jeddah to Madinah about SAR 400"
+      }
+    },
+    {
+      "id": "wtJeddahNajran",
+      "city": "jeddah",
+      "to": "najran",
+      "km": null,
+      "price": 600,
+      "kind": "press",
+      "source": "alwatanTow",
+      "seen": "2024-05-16",
+      "note": {
+        "ar": "صحيفة الوطن: من جدة إلى نجران نحو 600 ريال",
+        "en": "Al Watan: Jeddah to Najran about SAR 600"
+      }
+    },
+    {
+      "id": "wtAsked800",
+      "city": "jeddah",
+      "to": "makkah",
+      "km": null,
+      "price": 800,
+      "kind": "press-asked",
+      "source": "alwatanTow",
+      "seen": "2024-05-16",
+      "note": {
+        "ar": "صحيفة الوطن: سائق طلب 800 ريال على طريق جدة مكة، ثم قبل آخر 150 ريالاً بعد التفاوض",
+        "en": "Al Watan: a driver asked SAR 800 on the Jeddah–Makkah road; another accepted SAR 150 after haggling"
+      }
+    }
+  ],
+  "cities": {
+    "riyadh": {
+      "ar": "الرياض",
+      "en": "Riyadh",
+      "lat": 24.7136,
+      "lon": 46.6753
+    },
+    "jeddah": {
+      "ar": "جدة",
+      "en": "Jeddah",
+      "lat": 21.4858,
+      "lon": 39.1925
+    },
+    "makkah": {
+      "ar": "مكة المكرمة",
+      "en": "Makkah",
+      "lat": 21.3891,
+      "lon": 39.8579
+    },
+    "madinah": {
+      "ar": "المدينة المنورة",
+      "en": "Madinah",
+      "lat": 24.5247,
+      "lon": 39.5692
+    },
+    "dammam": {
+      "ar": "الدمام",
+      "en": "Dammam",
+      "lat": 26.4207,
+      "lon": 50.0888
+    },
+    "khobar": {
+      "ar": "الخبر",
+      "en": "Al Khobar",
+      "lat": 26.2172,
+      "lon": 50.1971
+    },
+    "taif": {
+      "ar": "الطائف",
+      "en": "Taif",
+      "lat": 21.2703,
+      "lon": 40.4158
+    },
+    "tabuk": {
+      "ar": "تبوك",
+      "en": "Tabuk",
+      "lat": 28.3835,
+      "lon": 36.5662
+    },
+    "abha": {
+      "ar": "أبها",
+      "en": "Abha",
+      "lat": 18.2164,
+      "lon": 42.5053
+    },
+    "buraidah": {
+      "ar": "بريدة",
+      "en": "Buraidah",
+      "lat": 26.326,
+      "lon": 43.975
+    },
+    "khamis": {
+      "ar": "خميس مشيط",
+      "en": "Khamis Mushait",
+      "lat": 18.3,
+      "lon": 42.7333
+    },
+    "hail": {
+      "ar": "حائل",
+      "en": "Hail",
+      "lat": 27.5114,
+      "lon": 41.7208
+    },
+    "jazan": {
+      "ar": "جازان",
+      "en": "Jazan",
+      "lat": 16.8892,
+      "lon": 42.5511
+    },
+    "najran": {
+      "ar": "نجران",
+      "en": "Najran",
+      "lat": 17.5656,
+      "lon": 44.2289
+    },
+    "hofuf": {
+      "ar": "الأحساء",
+      "en": "Al Ahsa",
+      "lat": 25.38,
+      "lon": 49.588
+    },
+    "jubail": {
+      "ar": "الجبيل",
+      "en": "Jubail",
+      "lat": 27.0046,
+      "lon": 49.646
+    },
+    "yanbu": {
+      "ar": "ينبع",
+      "en": "Yanbu",
+      "lat": 24.089,
+      "lon": 38.0637
+    },
+    "kharj": {
+      "ar": "الخرج",
+      "en": "Al Kharj",
+      "lat": 24.1556,
+      "lon": 47.312
+    },
+    "hafr": {
+      "ar": "حفر الباطن",
+      "en": "Hafar Al-Batin",
+      "lat": 28.4328,
+      "lon": 45.9708
+    },
+    "arar": {
+      "ar": "عرعر",
+      "en": "Arar",
+      "lat": 30.9753,
+      "lon": 41.0381
+    }
+  },
+  "sources": {
+    "uqnArt39": {
+      "url": "https://www.uqn.gov.sa/details?p=26534",
+      "label": {
+        "ar": "جريدة أم القرى: تعديل المادة 39 من اللائحة التنفيذية لنشاط نقل السيارات وسحب المركبات (الاعتراض خلال 60 يوماً)",
+        "en": "Umm Al-Qura Gazette: amendment of Article 39 of the Implementing Regulation for the car transport and vehicle towing activity (objection within 60 days)"
+      },
+      "published": "2026-08-17"
+    },
+    "sasoTR": {
+      "url": "https://web.archive.org/web/20261116121124/https://www.saso.gov.sa/ar/Laws-And-Regulations/Technical_regulations/Documents/TR-Special-Use-Vehicle-Equipment-and-Accessories.pdf",
+      "label": {
+        "ar": "الهيئة السعودية للمواصفات والمقاييس والجودة: اللائحة الفنية لمعدات وتجهيزات المركبات ذات الاستخدام الخاص",
+        "en": "SASO: technical regulation for equipment and accessories of special-use vehicles"
+      },
+      "published": "2024-08-23"
+    },
+    "momahTow": {
+      "url": "https://momah.gov.sa/sites/default/files/2023-10/dlyl-ajraat-shb-whjz-almrkbat-almhmlt-waltalft-walmtlt.pdf",
+      "label": {
+        "ar": "وزارة البلديات والإسكان: دليل إجراءات سحب وحجز المركبات المهملة والتالفة والآليات المعطلة",
+        "en": "Ministry of Municipalities and Housing: procedures guide for towing and impounding abandoned, damaged and broken-down vehicles"
+      },
+      "published": "2023-10-01"
+    },
+    "alwatanTow": {
+      "url": "https://www.alwatan.com.sa/article/1147001",
+      "label": {
+        "ar": "صحيفة الوطن، 16 مايو 2024: «قروبات سطحات للتحكم بالأسعار واستغلال أصحاب المركبات»",
+        "en": "Al Watan newspaper, 16 May 2024: tow-truck WhatsApp groups that fix prices (Arabic)"
+      },
+      "published": "2024-05-16"
+    },
+    "opensooqRiyadh": {
+      "url": "https://sa.opensooq.com/ar/search/281868074",
+      "label": {
+        "ar": "موقع السوق المفتوح للإعلانات: إعلان سطحة شمال الرياض بسعر 150 ريالاً",
+        "en": "OpenSooq classifieds site: north Riyadh tow-truck ad at SAR 150"
+      }
+    },
+    "opensooqRiyadhCat": {
+      "url": "https://sa.opensooq.com/ar/%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6/%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D9%88%D9%86%D8%B4-%D9%88%D8%B3%D8%B7%D8%AD%D8%A7%D8%AA",
+      "label": {
+        "ar": "موقع السوق المفتوح للإعلانات: قسم خدمات ونش وسطحات في الرياض",
+        "en": "OpenSooq classifieds site: winch and tow-truck services in Riyadh"
+      }
+    },
+    "opensooqRiyadhEn": {
+      "url": "https://sa.opensooq.com/en/al-riyadh/services/towing-services",
+      "label": {
+        "ar": "موقع السوق المفتوح للإعلانات: خدمات السحب في الرياض (النسخة الإنجليزية)",
+        "en": "OpenSooq classifieds site: towing services in Riyadh"
+      }
+    },
+    "mstamlDammam": {
+      "url": "https://www.mstaml.com/product/%D8%B3%D8%B7%D8%AD%D8%A9-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%AE%D8%A8%D8%B1-%D8%A7%D9%84%D8%AC%D8%A8%D9%8A%D9%84-%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6",
+      "label": {
+        "ar": "موقع مستعمل للإعلانات: إعلان سطحة الدمام والخبر والجبيل",
+        "en": "Mstaml classifieds site: Dammam, Khobar and Jubail tow-truck ad"
+      }
+    },
+    "yallamotor": {
+      "url": "https://ksa.yallamotor.com/car-services/riyadh/roadside-assistance-recovery/sc_towing-recovery",
+      "label": {
+        "ar": "موقع يلا موتور: دليل شركات السحب في الرياض (السعر عند الطلب)",
+        "en": "YallaMotor: Riyadh towing directory (price on request)"
+      }
+    }
+  }
+}
